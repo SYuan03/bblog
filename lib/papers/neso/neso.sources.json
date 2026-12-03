@@ -1,0 +1,1248 @@
+{
+  "schema_version": 3,
+  "paper": {
+    "title": "Neso: Unlocking Robot-Use Capability in LLMs Efficiently via Reinforcement Learning",
+    "kind": "research",
+    "primary_source_ids": [
+      "paper"
+    ],
+    "public_date": "2026-12-01",
+    "pdf_sha256": "d4fb67b3d0b93f080e4c3e7dffa6882ff4ab840f7e5d23dfd576bd1b79d46793"
+  },
+  "artifacts": {
+    "article": "content/_posts/104-neso.md",
+    "cover": {
+      "path": "/generated-covers/104-neso.webp",
+      "source_visual_id": "figure-5",
+      "credit": "MolinX Team, Figure 5, first and last camera views, cropped and recomposed, CC BY 4.0.",
+      "sha256": "7b6bda079cbd7dfa270356cd6f644a901f7aa472e518bb05599526703ff195d1"
+    }
+  },
+  "sources": [
+    {
+      "id": "paper",
+      "kind": "paper",
+      "title": "Neso technical report",
+      "url": "https://arxiv.org/pdf/2612.02557v1",
+      "revision": "2612.02557v1"
+    },
+    {
+      "id": "metadata",
+      "kind": "document",
+      "title": "arXiv publication history and license",
+      "url": "https://arxiv.org/abs/2612.02557v1",
+      "revision": "v1"
+    },
+    {
+      "id": "repo",
+      "kind": "code",
+      "title": "MolinX Neso inference and evaluation",
+      "url": "https://github.com/molinx-ai/Neso/tree/61ee08cf7e91747e2b7bdafa056cb9f5d508d373",
+      "revision": "61ee08cf7e91747e2b7bdafa056cb9f5d508d373"
+    },
+    {
+      "id": "dataset",
+      "kind": "dataset",
+      "title": "Neso-18K",
+      "url": "https://huggingface.co/datasets/molinx-ai/Neso-18K/tree/68c367810eb45a50b61722440dd9f293f9b1e8f2",
+      "revision": "68c367810eb45a50b61722440dd9f293f9b1e8f2"
+    },
+    {
+      "id": "neso27b",
+      "kind": "model",
+      "title": "Neso-27B",
+      "url": "https://huggingface.co/molinx-ai/Neso-27B/tree/fa610beba4dd0d6fe04bb2d45287d5a0c5ba88bb",
+      "revision": "fa610beba4dd0d6fe04bb2d45287d5a0c5ba88bb"
+    },
+    {
+      "id": "neso4b",
+      "kind": "model",
+      "title": "Neso-4B",
+      "url": "https://huggingface.co/molinx-ai/Neso-4B/tree/7644379fcc941d311ff176a2f3464d04c3005bb1",
+      "revision": "7644379fcc941d311ff176a2f3464d04c3005bb1"
+    },
+    {
+      "id": "pear",
+      "kind": "paper",
+      "title": "Training Reasoning Models in Simulation to Natively Use Real Robots",
+      "url": "https://arxiv.org/abs/2611.18562",
+      "revision": "abstract checked 2026-12-03"
+    },
+    {
+      "id": "robopost",
+      "kind": "paper",
+      "title": "AgenticRoboRL",
+      "url": "https://arxiv.org/abs/2610.28589",
+      "revision": "abstract checked 2026-12-03"
+    },
+    {
+      "id": "procredit",
+      "kind": "paper",
+      "title": "ProCredit",
+      "url": "https://arxiv.org/abs/2609.27532",
+      "revision": "abstract checked 2026-12-03"
+    }
+  ],
+  "paper_reading": {
+    "main_agent_complete_read": true,
+    "appendices_included": true,
+    "extracted_text_reviewed": true,
+    "rendered_pages_reviewed": true,
+    "page_count": 37,
+    "rendered_page_ranges": [
+      {
+        "start": 1,
+        "end": 37
+      }
+    ],
+    "source_visuals_expected": 28,
+    "visual_inventory_complete": true
+  },
+  "note_sections": [
+    {
+      "role": "problem",
+      "locator": "1. Motivation　夹住但放歪，训练如何区分失败"
+    },
+    {
+      "role": "related-work",
+      "locator": "2. Related Work　直接报位姿这件事已有先例"
+    },
+    {
+      "role": "method",
+      "locator": "3. Method　模型、Codex 和模拟器如何接起来"
+    },
+    {
+      "role": "experiments",
+      "locator": "4. Experiments　熟悉任务、陌生任务和真机要分别看"
+    },
+    {
+      "role": "future-work",
+      "locator": "5. Discussion　训练快了多少，发布材料能验证到哪里"
+    },
+    {
+      "role": "summary",
+      "locator": "6. Conclusion　可转移的是一部分观察与纠错能力"
+    }
+  ],
+  "terminology": [
+    {
+      "term": "robot-use agent",
+      "kind": "actor",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§1 Figure 2"
+        }
+      ],
+      "article_quote": "论文把负责这种多轮决策的模型称为 **robot-use agent（RUA）**。"
+    },
+    {
+      "term": "harness",
+      "kind": "actor",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Appendix B.1"
+        }
+      ],
+      "article_quote": "下文的 **harness** 指调用模型、运行工具和管理交互历史的执行框架，这篇用的是 Codex CLI。"
+    },
+    {
+      "term": "end effector",
+      "kind": "state",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Appendix B.2"
+        }
+      ],
+      "article_quote": "夹爪所在的机械臂末端叫 **end effector（EEF）**。"
+    },
+    {
+      "term": "rollout",
+      "kind": "operation",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§2.1"
+        }
+      ],
+      "article_quote": "模型生成的一次完整尝试叫一条 **rollout**。"
+    },
+    {
+      "term": "GRPO",
+      "kind": "loss",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§2.1, Eq. 3–6"
+        }
+      ],
+      "article_quote": "**GRPO** 在同一道题、同一个初始状态里采八条轨迹，用组内相对成绩计算每条轨迹的优势。"
+    },
+    {
+      "term": "staged annealing",
+      "kind": "operation",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Table 10"
+        }
+      ],
+      "article_quote": "第三阶段把回合修正权重降到 0，整条轨迹使用峰值进度和终局成败。论文称这个过程为 **staged annealing**。"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "central-claim",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Abstract and Table 1"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "Neso 把这种「发动作、读反馈、决定下一步」的操作从模拟器里练出来。"
+        }
+      ]
+    },
+    {
+      "id": "mcp-and-controller",
+      "claim_type": "inspected-implementation",
+      "source_ids": [
+        "paper",
+        "repo"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Appendix B.2"
+        },
+        {
+          "source_id": "repo",
+          "locator": "neso/environments/mcp/control.py:572–589"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "公开代码还会在动作结果里送回布尔值 `task_success`"
+        }
+      ]
+    },
+    {
+      "id": "progress-credit",
+      "claim_type": "reproduced-calculation",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Figure 3 and Eq. 1–4"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "掉落这一轮记 **−0.125**"
+        },
+        {
+          "artifact": "article",
+          "quote": "第三阶段会用曾经达到的 0.45 给这次失败 **0.225**"
+        }
+      ]
+    },
+    {
+      "id": "curriculum",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§2.2 and Appendix C.3"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "每个直接子任务各积累两个不同的合格初态后，完整任务才进入采样。"
+        }
+      ]
+    },
+    {
+      "id": "context-annealing",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§2.3 and Table 10"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "Table 10 的三阶段窗口上限都填 **65,536 token**"
+        }
+      ]
+    },
+    {
+      "id": "distillation-and-online-rl",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper",
+        "dataset"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§2.4, Appendix C.4"
+        },
+        {
+          "source_id": "dataset",
+          "locator": "README dataset totals"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "**18,249 条**，其中完整任务 16,954、夹取 609、放置 686。"
+        },
+        {
+          "artifact": "article",
+          "quote": "随后用同样的仿真训练系统，让 4B 在 500 个完整 Spatial 实例里自己探索"
+        }
+      ]
+    },
+    {
+      "id": "protocol-budget",
+      "claim_type": "inspected-implementation",
+      "source_ids": [
+        "paper",
+        "repo"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Appendix C.5"
+        },
+        {
+          "source_id": "repo",
+          "locator": "README RoboDojo and geometry plugins; evaluate.py:43–83"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "仓库 README 给 RoboDojo 的发布版上限是 **240 次计数动作**。"
+        }
+      ]
+    },
+    {
+      "id": "enhance-design",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Appendix D and Figure 10"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "作者验证每个初态一开始都未完成，用参考动作重放证明 75 个初态可解。"
+        }
+      ]
+    },
+    {
+      "id": "enhance-breakfast",
+      "claim_type": "reproduced-calculation",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Appendix D, Figure 11 and Table 1"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "第三层的 **36.0% = 9/25**"
+        },
+        {
+          "artifact": "article",
+          "quote": "第三层的摆放任务判据没有逐件比较左右餐位。"
+        }
+      ]
+    },
+    {
+      "id": "novel-embodiment",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Table 2 and §3.3"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "4B 三项是 0%、8.7%、0%，均值 **2.9%**"
+        }
+      ]
+    },
+    {
+      "id": "real-robot-case",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Figure 5 and Table 3"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "下探失败后改为尝试合夹爪，通过试抬和最新画面确认夹到了"
+        },
+        {
+          "artifact": "article",
+          "quote": "四项合计 **12/40**，GPT-6 Astra 则是 **10/20**。"
+        }
+      ]
+    },
+    {
+      "id": "geometric-plugins",
+      "claim_type": "reproduced-calculation",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Table 4, 20 episodes per task"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "拾取从仅深度的 20/20 降到 16/20，叠碗则从 4/20 增到 6/20。"
+        }
+      ]
+    },
+    {
+      "id": "availability",
+      "claim_type": "inspected-implementation",
+      "source_ids": [
+        "repo",
+        "dataset"
+      ],
+      "source_locators": [
+        {
+          "source_id": "repo",
+          "locator": "release tree and README"
+        },
+        {
+          "source_id": "dataset",
+          "locator": "Data card and Parquet files"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "此次检查的仓库没有完整的 Neso-RL 训练入口和论文全部测试清单"
+        }
+      ]
+    }
+  ],
+  "source_visuals": [
+    {
+      "id": "figure-2",
+      "kind": "figure",
+      "label": "Figure 2",
+      "source_id": "paper",
+      "source_locator": "p. 4, Figure 2",
+      "status": "reused",
+      "rationale": "（d）把模型给的位姿、底层控制器和返回模型的反馈画在同一条链路上。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "（d）把模型给的位姿、底层控制器和返回模型的反馈画在同一条链路上。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Figure 2",
+      "asset_paths": [
+        "/lib/papers/neso/figure-2.webp"
+      ]
+    },
+    {
+      "id": "figure-3",
+      "kind": "figure",
+      "label": "Figure 3",
+      "source_id": "paper",
+      "source_locator": "p. 5, Figure 3",
+      "status": "reused",
+      "rationale": "上半部标出 27B 和 4B 的训练顺序。右下的 45% 降到 20% 是计算方法的示例。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "上半部标出 27B 和 4B 的训练顺序。右下的 45% 降到 20% 是计算方法的示例。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Figure 3",
+      "asset_paths": [
+        "/lib/papers/neso/figure-3.webp"
+      ]
+    },
+    {
+      "id": "figure-5",
+      "kind": "figure",
+      "label": "Figure 5",
+      "source_id": "paper",
+      "source_locator": "p. 12, Figure 5",
+      "status": "reused",
+      "rationale": "真机类别匹配的八个代表回合。第 4 步下探失败，第 5 步试抬检查，第 8 步确认橙子落入目标碗。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "真机类别匹配的八个代表回合。第 4 步下探失败，第 5 步试抬检查，第 8 步确认橙子落入目标碗。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Figure 5",
+      "asset_paths": [
+        "/lib/papers/neso/figure-5.webp"
+      ]
+    },
+    {
+      "id": "figure-6",
+      "kind": "figure",
+      "label": "Figure 6",
+      "source_id": "paper",
+      "source_locator": "p. 14, Figure 6",
+      "status": "reused",
+      "rationale": "解算式的一次成功记录。左臂够不到垫板后，Neso 通过桌面把数字砖转给右臂。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "解算式的一次成功记录。左臂够不到垫板后，Neso 通过桌面把数字砖转给右臂。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Figure 6",
+      "asset_paths": [
+        "/lib/papers/neso/figure-6.webp"
+      ]
+    },
+    {
+      "id": "figure-7",
+      "kind": "figure",
+      "label": "Figure 7",
+      "source_id": "paper",
+      "source_locator": "p. 14, Figure 7",
+      "status": "reused",
+      "rationale": "图中四种行为分别是复用位置、修正识别、调整释放位置和让另一只手臂先腾空间。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "图中四种行为分别是复用位置、修正识别、调整释放位置和让另一只手臂先腾空间。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Figure 7",
+      "asset_paths": [
+        "/lib/papers/neso/figure-7.webp"
+      ]
+    },
+    {
+      "id": "figure-8",
+      "kind": "figure",
+      "label": "Figure 8",
+      "source_id": "paper",
+      "source_locator": "p. 15, Figure 8",
+      "status": "reused",
+      "rationale": "以 H100 等效 GPU 小时为横轴。左图是训练成功率，右图分开统计有非零信号和实际成功的轨迹。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "以 H100 等效 GPU 小时为横轴。左图是训练成功率，右图分开统计有非零信号和实际成功的轨迹。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Figure 8",
+      "asset_paths": [
+        "/lib/papers/neso/figure-8.webp"
+      ]
+    },
+    {
+      "id": "figure-9",
+      "kind": "figure",
+      "label": "Figure 9",
+      "source_id": "paper",
+      "source_locator": "p. 16, Figure 9",
+      "status": "reused",
+      "rationale": "左边是 27B，右边是 4B。灰柱是各自的 Qwen 基座。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "左边是 27B，右边是 4B。灰柱是各自的 Qwen 基座。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Figure 9",
+      "asset_paths": [
+        "/lib/papers/neso/figure-9.webp"
+      ]
+    },
+    {
+      "id": "figure-10",
+      "kind": "figure",
+      "label": "Figure 10",
+      "source_id": "paper",
+      "source_locator": "p. 32, Figure 10",
+      "status": "reused",
+      "rationale": "LIBERO-Enhance 的 15 道任务。每格是五个固定初态中的第一个，箭头与目标标记只供读者核对。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "LIBERO-Enhance 的 15 道任务。每格是五个固定初态中的第一个，箭头与目标标记只供读者核对。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Figure 10",
+      "asset_paths": [
+        "/lib/papers/neso/figure-10.webp"
+      ]
+    },
+    {
+      "id": "figure-11",
+      "kind": "figure",
+      "label": "Figure 11",
+      "source_id": "paper",
+      "source_locator": "p. 34, Figure 11 (breakfast panels only)",
+      "status": "reused",
+      "rationale": "Figure 11 第三组局部，保留了补齐早餐餐位任务的八个代表回合。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "Figure 11 第三组局部，保留了补齐早餐餐位任务的八个代表回合。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Figure 11（早餐任务局部裁切）",
+      "asset_paths": [
+        "/lib/papers/neso/figure-11-breakfast.webp"
+      ]
+    },
+    {
+      "id": "table-1",
+      "kind": "table",
+      "label": "Table 1",
+      "source_id": "paper",
+      "source_locator": "p. 10, Table 1",
+      "status": "reused",
+      "rationale": "原版、Plus、PRO 与 Enhance 的完整成功率。表内保留了部分 Astra 分数的外部来源标记。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "原版、Plus、PRO 与 Enhance 的完整成功率。表内保留了部分 Astra 分数的外部来源标记。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Table 1",
+      "asset_paths": [
+        "/lib/papers/neso/table-1.webp"
+      ]
+    },
+    {
+      "id": "table-2",
+      "kind": "table",
+      "label": "Table 2",
+      "source_id": "paper",
+      "source_locator": "p. 11, Table 2",
+      "status": "reused",
+      "rationale": "RoboDojo 的三项任务及均值。每项分别列成功率与过程分。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "RoboDojo 的三项任务及均值。每项分别列成功率与过程分。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Table 2",
+      "asset_paths": [
+        "/lib/papers/neso/table-2.webp"
+      ]
+    },
+    {
+      "id": "table-3",
+      "kind": "table",
+      "label": "Table 3",
+      "source_id": "paper",
+      "source_locator": "p. 12, Table 3",
+      "status": "reused",
+      "rationale": "四项 OpenArm 任务的成功次数、各自总次数和平均进度。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "四项 OpenArm 任务的成功次数、各自总次数和平均进度。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Table 3",
+      "asset_paths": [
+        "/lib/papers/neso/table-3.webp"
+      ]
+    },
+    {
+      "id": "table-4",
+      "kind": "table",
+      "label": "Table 4",
+      "source_id": "paper",
+      "source_locator": "p. 13, Table 4",
+      "status": "reused",
+      "rationale": "六项 RoboDojo 任务各跑 20 次。括号里是过程分，两种插件的组合效果随任务变化。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "六项 RoboDojo 任务各跑 20 次。括号里是过程分，两种插件的组合效果随任务变化。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Table 4",
+      "asset_paths": [
+        "/lib/papers/neso/table-4.webp"
+      ]
+    },
+    {
+      "id": "table-6",
+      "kind": "table",
+      "label": "Table 6",
+      "source_id": "paper",
+      "source_locator": "p. 26, Table 6",
+      "status": "reused",
+      "rationale": "附录按单臂字段列出六个工具，双臂按 Appendix B 的约定添加前缀。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "附录按单臂字段列出六个工具，双臂按 Appendix B 的约定添加前缀。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Table 6",
+      "asset_paths": [
+        "/lib/papers/neso/table-6.webp"
+      ]
+    },
+    {
+      "id": "table-10",
+      "kind": "table",
+      "label": "Table 10",
+      "source_id": "paper",
+      "source_locator": "p. 31, Table 10",
+      "status": "reused",
+      "rationale": "三个阶段的窗口上限相同。关闭压缩、提前结束和改用峰值进度分别记在不同的行。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "三个阶段的窗口上限相同。关闭压缩、提前结束和改用峰值进度分别记在不同的行。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "MolinX Team，Table 10",
+      "asset_paths": [
+        "/lib/papers/neso/table-10.webp"
+      ]
+    },
+    {
+      "id": "figure-1",
+      "kind": "figure",
+      "label": "Figure 1",
+      "source_id": "paper",
+      "source_locator": "p. 1, Figure 1",
+      "status": "omitted",
+      "rationale": "总览里的训练和跨场景数字已在正文逐项展开，核心循环使用 Figure 2。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "figure-4",
+      "kind": "figure",
+      "label": "Figure 4",
+      "source_id": "paper",
+      "source_locator": "p. 8, Figure 4",
+      "status": "omitted",
+      "rationale": "正文采用横轴为训练算力的 Figure 8 和原始阶段配置，步内曲线可查原文。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "figure-12",
+      "kind": "figure",
+      "label": "Figure 12",
+      "source_id": "paper",
+      "source_locator": "p. 35, Figure 12",
+      "status": "omitted",
+      "rationale": "额外三条 RoboDojo 成功轨迹，正文保留了 Figure 6 和完整结果表。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "figure-13",
+      "kind": "figure",
+      "label": "Figure 13",
+      "source_id": "paper",
+      "source_locator": "p. 36, Figure 13",
+      "status": "omitted",
+      "rationale": "启用深度的补充成功轨迹，正文重点是 Table 4 的同配置对照。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "figure-14",
+      "kind": "figure",
+      "label": "Figure 14",
+      "source_id": "paper",
+      "source_locator": "p. 37, Figure 14",
+      "status": "omitted",
+      "rationale": "其余真机示例见原文，正文选取一条橙子轨迹并保留真机全表。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "table-5",
+      "kind": "table",
+      "label": "Table 5",
+      "source_id": "paper",
+      "source_locator": "p. 15, Table 5",
+      "status": "omitted",
+      "rationale": "正文转述两个 Neso 模型的步数和 token 用量，原表由段末链接提供。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "table-7",
+      "kind": "table",
+      "label": "Table 7",
+      "source_id": "paper",
+      "source_locator": "p. 29, Table 7",
+      "status": "omitted",
+      "rationale": "表中消融的是外部 RoboRSI 的工具，正文采用 Neso 检查点的定位对照。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "table-8",
+      "kind": "table",
+      "label": "Table 8",
+      "source_id": "paper",
+      "source_locator": "p. 29, Table 8",
+      "status": "omitted",
+      "rationale": "此表在 uni-robot-agent 的 40 项子集上删工具，保留给定位插件来源核查。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "table-9",
+      "kind": "table",
+      "label": "Table 9",
+      "source_id": "paper",
+      "source_locator": "p. 31, Table 9",
+      "status": "omitted",
+      "rationale": "正文解释组大小和奖励参数，优化器与并行配置留在原文附录。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "table-11",
+      "kind": "table",
+      "label": "Table 11",
+      "source_id": "paper",
+      "source_locator": "p. 32, Table 11",
+      "status": "omitted",
+      "rationale": "轮数与掩码写入正文，原表的学习率和批次设置保留在附录。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "example-instruction",
+      "kind": "appendix-visual",
+      "label": "Example instruction",
+      "source_id": "paper",
+      "source_locator": "p. 25, Example instruction",
+      "status": "omitted",
+      "rationale": "用同一黑碗任务的中文转述解释接口顺序，附录提供原始英文提示。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "example-environment",
+      "kind": "appendix-visual",
+      "label": "Example environment",
+      "source_id": "paper",
+      "source_locator": "p. 26, Example environment",
+      "status": "omitted",
+      "rationale": "正文给出坐标约定及双臂命名，原文的合成载荷仍可查。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "example-observation",
+      "kind": "appendix-visual",
+      "label": "Example observation",
+      "source_id": "paper",
+      "source_locator": "p. 27, Example observation",
+      "status": "omitted",
+      "rationale": "正文说明图像块与实测状态，合成数字例子放在链接的附录中。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    }
+  ],
+  "figures": [
+    {
+      "path": "/lib/papers/neso/figure-2.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 4, Figure 2",
+      "source_visual_id": "figure-2",
+      "credit": "MolinX Team，Figure 2",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "e47dfbd0a07581b3b4144ceee298488d9c6dbb888dd48f6a1a743195463dc0a2"
+    },
+    {
+      "path": "/lib/papers/neso/figure-3.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 5, Figure 3",
+      "source_visual_id": "figure-3",
+      "credit": "MolinX Team，Figure 3",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "0ce70667b48020067b593895a0b55f4a9d14b72e56c1984f9d74042934785dba"
+    },
+    {
+      "path": "/lib/papers/neso/figure-5.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 12, Figure 5",
+      "source_visual_id": "figure-5",
+      "credit": "MolinX Team，Figure 5",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "271a8bdd39aec862a98b5bf4c1f54951cb6b76ac573841fc574b4e73c2e158e2"
+    },
+    {
+      "path": "/lib/papers/neso/figure-6.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 14, Figure 6",
+      "source_visual_id": "figure-6",
+      "credit": "MolinX Team，Figure 6",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "f03ab489ff41cdc0f155d73ca379617f1fe90cb629fc5aacda2d5c488a575d93"
+    },
+    {
+      "path": "/lib/papers/neso/figure-7.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 14, Figure 7",
+      "source_visual_id": "figure-7",
+      "credit": "MolinX Team，Figure 7",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "3f82398a6980721a3bfba397bd386225e7b05c2468082bdc1a2ee112c00bd627"
+    },
+    {
+      "path": "/lib/papers/neso/figure-8.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 15, Figure 8",
+      "source_visual_id": "figure-8",
+      "credit": "MolinX Team，Figure 8",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "0b6613400c3dd66828f1472a5433664072d79f5626faea995d308d54952a6d28"
+    },
+    {
+      "path": "/lib/papers/neso/figure-9.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 16, Figure 9",
+      "source_visual_id": "figure-9",
+      "credit": "MolinX Team，Figure 9",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "13571dc079a4019d20266853a879ef9591fb0f199a5eb6d31c190fca2dc45f68"
+    },
+    {
+      "path": "/lib/papers/neso/figure-10.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 32, Figure 10",
+      "source_visual_id": "figure-10",
+      "credit": "MolinX Team，Figure 10",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "5f06401ab3db3544fd06b09cd41f933b3f1d6f5986a27fd9cc87a2f11f62c4bf"
+    },
+    {
+      "path": "/lib/papers/neso/figure-11-breakfast.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 34, Figure 11 (breakfast panels only)",
+      "source_visual_id": "figure-11",
+      "credit": "MolinX Team，Figure 11（早餐任务局部裁切）",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "e62dbf6e5e8d954857b1ab3a0417257a7dcc7a4bff17e93a41f848c2e633d92d"
+    },
+    {
+      "path": "/lib/papers/neso/table-1.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 10, Table 1",
+      "source_visual_id": "table-1",
+      "credit": "MolinX Team，Table 1",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "799f64f5ce5f3a4ae78a984ff6eb47f57b5faa9b4b2a016d8db4be9a48ca34f7"
+    },
+    {
+      "path": "/lib/papers/neso/table-2.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 11, Table 2",
+      "source_visual_id": "table-2",
+      "credit": "MolinX Team，Table 2",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "e720c665a52aa88b5c0d4694c5834edb0afdfd03a4161ad38c1e49d510920f0a"
+    },
+    {
+      "path": "/lib/papers/neso/table-3.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 12, Table 3",
+      "source_visual_id": "table-3",
+      "credit": "MolinX Team，Table 3",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "9df56b0207dab9d61fc2121640b17786ce6344c96b0cf41bf3cbe8a2dd1dc84a"
+    },
+    {
+      "path": "/lib/papers/neso/table-4.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 13, Table 4",
+      "source_visual_id": "table-4",
+      "credit": "MolinX Team，Table 4",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "9c92d45cc68aca33e4bd68ed9ccb9e7c8d7d21f2300615d1b01e942a8423269b"
+    },
+    {
+      "path": "/lib/papers/neso/table-6.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 26, Table 6",
+      "source_visual_id": "table-6",
+      "credit": "MolinX Team，Table 6",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "64810d9647ede62ed37cce3598c7611ab1e8f3fc98d44799f8bb0d6fe0326dc2"
+    },
+    {
+      "path": "/lib/papers/neso/table-10.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 31, Table 10",
+      "source_visual_id": "table-10",
+      "credit": "MolinX Team，Table 10",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2612.02557 v1, CC BY 4.0 shown on abstract page",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "b6527b1028bbede2b315ebd8f988cf04061a9d2c64560464921077ee9feb3d0e"
+    }
+  ],
+  "qa": {
+    "reading_layout": {
+      "toc_h2_only": true,
+      "surface": "neutral-light",
+      "body_font": "serif",
+      "body_font_px": 16,
+      "line_height": 1.85,
+      "figures_centered": true,
+      "article_visuals_interleaved": true,
+      "internal_scroll_for_tables_and_code": true,
+      "page_horizontal_overflow": false
+    },
+    "viewports": [
+      {
+        "width": 1600,
+        "height": 1000,
+        "passed": true
+      },
+      {
+        "width": 1512,
+        "height": 982,
+        "passed": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "passed": true
+      }
+    ],
+    "tested_surfaces": {
+      "article_body": true
+    },
+    "language_review": {
+      "technical_terms_contextualized": true,
+      "actors_disambiguated": true,
+      "read_aloud_complete": true,
+      "facts_rechecked_after_rewrite": true
+    }
+  }
+}
