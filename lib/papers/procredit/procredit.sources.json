@@ -1,0 +1,877 @@
+{
+  "schema_version": 3,
+  "paper": {
+    "title": "ProCredit: From Outcome Rewards to Progress Credit in Agentic Reinforcement Learning",
+    "kind": "research",
+    "primary_source_ids": [
+      "paper"
+    ],
+    "public_date": "2026-09-23",
+    "pdf_sha256": "5491ec7586979351e17b4df7de9b3ffec761502a700a94162d5dd1ace68f11eb"
+  },
+  "artifacts": {
+    "article": "content/_posts/105-procredit.md",
+    "cover": {
+      "path": "/generated-covers/105-procredit.webp",
+      "source_visual_id": "figure-1",
+      "credit": "Ma et al., Figure 1, cropped, CC BY 4.0.",
+      "sha256": "d75a88a0c0fab3fa808e0aba1d2c493c3e3ce5019f8466385435d31873bbf037"
+    }
+  },
+  "sources": [
+    {
+      "id": "paper",
+      "kind": "paper",
+      "title": "ProCredit: From Outcome Rewards to Progress Credit in Agentic Reinforcement Learning",
+      "url": "https://arxiv.org/pdf/2609.27532v4",
+      "revision": "2609.27532v4"
+    },
+    {
+      "id": "metadata",
+      "kind": "document",
+      "title": "arXiv version history and license",
+      "url": "https://arxiv.org/abs/2609.27532v4",
+      "revision": "v4"
+    },
+    {
+      "id": "repo",
+      "kind": "code",
+      "title": "ProCredit public trainer and AppWorld runner",
+      "url": "https://github.com/MBJinX/ProCredit/tree/3278ef45098b75a217abae4e500c610ae39bf44e",
+      "revision": "3278ef45098b75a217abae4e500c610ae39bf44e"
+    },
+    {
+      "id": "project",
+      "kind": "document",
+      "title": "ProCredit project and replay",
+      "url": "https://mbjinx.github.io/procredit_web/#replay",
+      "revision": "checked 2026-12-03"
+    },
+    {
+      "id": "gigpo",
+      "kind": "paper",
+      "title": "GiGPO",
+      "url": "https://arxiv.org/abs/2505.10978",
+      "revision": "cited in ProCredit §2"
+    },
+    {
+      "id": "neso",
+      "kind": "paper",
+      "title": "Neso: Unlocking Robot-Use Capability in LLMs Efficiently via Reinforcement Learning",
+      "url": "https://arxiv.org/pdf/2612.02557v1",
+      "revision": "2612.02557v1"
+    }
+  ],
+  "paper_reading": {
+    "main_agent_complete_read": true,
+    "appendices_included": true,
+    "extracted_text_reviewed": true,
+    "rendered_pages_reviewed": true,
+    "page_count": 24,
+    "rendered_page_ranges": [
+      {
+        "start": 1,
+        "end": 24
+      }
+    ],
+    "source_visuals_expected": 17,
+    "visual_inventory_complete": true
+  },
+  "note_sections": [
+    {
+      "role": "problem",
+      "locator": "1. Motivation　同样失败，差在哪一步"
+    },
+    {
+      "role": "related-work",
+      "locator": "2. Related Work　过程分从哪里来，算给谁"
+    },
+    {
+      "role": "method",
+      "locator": "3. Method　从闹钟状态到模型参数"
+    },
+    {
+      "role": "experiments",
+      "locator": "4. Experiments　同样的进度分，逐轮分配有用吗"
+    },
+    {
+      "role": "future-work",
+      "locator": "5. Discussion　什么时候能给全败组提供信号"
+    },
+    {
+      "role": "summary",
+      "locator": "6. Conclusion　同一种进度，可以有不同的训练目标"
+    }
+  ],
+  "terminology": [
+    {
+      "term": "rollout",
+      "kind": "operation",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§3.1"
+        }
+      ],
+      "article_quote": "从同一个初始状态采样一次完整尝试，叫一条 **rollout**。"
+    },
+    {
+      "term": "advantage",
+      "kind": "operation",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§3.1 and Eq. 2, 6, 9, 10"
+        }
+      ],
+      "article_quote": "即训练时用来调整采样输出概率的系数。"
+    },
+    {
+      "term": "progress reward",
+      "kind": "operation",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§3.2–3.3, Eq. 4"
+        }
+      ],
+      "article_quote": "前后通过比例之差乘以 `0.5`，就是每轮即时的 **progress reward**。"
+    },
+    {
+      "term": "return-to-go",
+      "kind": "operation",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§3.3, Eq. 7–8"
+        }
+      ],
+      "article_quote": "接着从当前轮开始，把这轮及以后所有即时奖励与终局奖励加起来。这个和叫 **return-to-go**"
+    },
+    {
+      "term": "TGC and SGC",
+      "kind": "metric",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§4.1, Table 1"
+        }
+      ],
+      "article_quote": "**TGC** 是最终通过全部必需检查的任务占比，**SGC** 是一个场景下所属任务全过才算成功的场景占比。"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "signal-source",
+      "claim_type": "inspected-implementation",
+      "source_ids": [
+        "paper",
+        "repo"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§3.2, Eq. 3–5"
+        },
+        {
+          "source_id": "repo",
+          "locator": "aw_agent_loop.py:142–204 and aw_reward.py:15–54"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "代码在 AppWorld 中用验收结果的 `no_op_fail` 标签取出这批检查。"
+        }
+      ]
+    },
+    {
+      "id": "closest-baselines",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§4.2–4.3, Table 3 and Appendix H"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "最接近的对照是论文里的 GRPO-Φ，整条轨迹用同一个「完成奖励加最终净进展」分数。"
+        }
+      ]
+    },
+    {
+      "id": "alarm-example",
+      "claim_type": "reproduced-calculation",
+      "source_ids": [
+        "paper",
+        "repo"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Figure 1 and Appendix B, Table B1"
+        },
+        {
+          "source_id": "repo",
+          "locator": "aw_reward.py:106–122 and aw_gigpo.py:377–488"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "总优势都是 `−0.353 + (1/3 − 2/3) ≈ −0.686`。"
+        },
+        {
+          "artifact": "article",
+          "quote": "本文用公开奖励函数和优势估计器重算了附录三条示例轨迹。"
+        }
+      ]
+    },
+    {
+      "id": "ppo-update",
+      "claim_type": "inspected-implementation",
+      "source_ids": [
+        "paper",
+        "repo"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Eq. 2, 10 and Table I1"
+        },
+        {
+          "source_id": "repo",
+          "locator": "aw_gigpo.py:465–488, 526–530; agent_loop.py:1079–1099; core_algos.py:1313–1362"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "模型生成的动作代码参与损失，插入聊天历史的工具输出只作为后续上下文。"
+        },
+        {
+          "artifact": "article",
+          "quote": "公开版沿用 verl 的 `vanilla` 实现，其中对负优势还设有 `clip_ratio_c = 3.0` 的额外裁剪"
+        }
+      ]
+    },
+    {
+      "id": "experimental-protocol",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§4.1, Table 1, Table I1"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "每步 25 题、每题 8 条 rollout，共 50 步。"
+        },
+        {
+          "artifact": "article",
+          "quote": "Test-Normal 有 168 题，Test-Challenge 有 417 题"
+        }
+      ]
+    },
+    {
+      "id": "granularity-ablation",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§4.2–4.3, Tables 1 and 3"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "4B 的 Test-Normal 整题通过率从 65.40% 到 71.53%"
+        },
+        {
+          "artifact": "article",
+          "quote": "该列的 SGC 则是逐轮版 59.60%、DAPO 61.23%、token 版 61.61%"
+        }
+      ]
+    },
+    {
+      "id": "discount-effects",
+      "claim_type": "reproduced-calculation",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Eq. 7, Table 3, Appendix C"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "离成功还有十轮时，终局的 1 分对当前轮只值 `0.95¹⁰ ≈ 0.60`。"
+        }
+      ]
+    },
+    {
+      "id": "all-fail-limits",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§4.4, Figure 3 and §5"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "论文里 4B 有 **54.9%** 的全败组出现可区分的最终进展，9B 是 **38.6%**。"
+        }
+      ]
+    },
+    {
+      "id": "code-scope",
+      "claim_type": "inspected-implementation",
+      "source_ids": [
+        "paper",
+        "repo"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Table I1"
+        },
+        {
+          "source_id": "repo",
+          "locator": "README Train with verl; scripts/train.py:61–109"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "开源入口是小规模的训练示例，默认每步一道任务、两次尝试、五步更新、8192 token 上下文。"
+        }
+      ]
+    },
+    {
+      "id": "transfer-idea",
+      "claim_type": "interpretation",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "§5 verifier design and limitations"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "修好溢出而删掉必要对象，会有一项加分、一项扣分。"
+        }
+      ]
+    },
+    {
+      "id": "terminal-potential",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Appendix G, Proposition 3"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "论文对最优策略集合保持不变的证明要求允许必然成功的策略存在。"
+        }
+      ]
+    },
+    {
+      "id": "neso-differences",
+      "claim_type": "author-claim",
+      "source_ids": [
+        "paper",
+        "neso"
+      ],
+      "source_locators": [
+        {
+          "source_id": "paper",
+          "locator": "Eq. 5–10"
+        },
+        {
+          "source_id": "neso",
+          "locator": "§2.1–2.3 and Appendix C.3"
+        }
+      ],
+      "evidence": [
+        {
+          "artifact": "article",
+          "quote": "Neso 的逐轮修正还会除以带下限的标准差，损失按轨迹等权汇总。"
+        }
+      ]
+    }
+  ],
+  "source_visuals": [
+    {
+      "id": "figure-1",
+      "kind": "figure",
+      "label": "Figure 1",
+      "source_id": "paper",
+      "source_locator": "p. 2, Figure 1",
+      "status": "reused",
+      "rationale": "作者用同一个闹钟初态画出两次失败。右下角三列是每条验收检查的状态。封面也取自该图。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "作者用同一个闹钟初态画出两次失败。右下角三列是每条验收检查的状态。封面也取自该图。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "Ma et al.，Figure 1",
+      "asset_paths": [
+        "/lib/papers/procredit/figure-1.webp"
+      ]
+    },
+    {
+      "id": "figure-2",
+      "kind": "figure",
+      "label": "Figure 2",
+      "source_id": "paper",
+      "source_locator": "p. 4, Figure 2",
+      "status": "reused",
+      "rationale": "左侧重跑检查记录状态变化。中上方比较整条尝试，中下方从当前回合累计，两个优势在右侧相加。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "左侧重跑检查记录状态变化。中上方比较整条尝试，中下方从当前回合累计，两个优势在右侧相加。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "Ma et al.，Figure 2",
+      "asset_paths": [
+        "/lib/papers/procredit/figure-2.webp"
+      ]
+    },
+    {
+      "id": "figure-3",
+      "kind": "figure",
+      "label": "Figure 3",
+      "source_id": "paper",
+      "source_locator": "p. 10, Figure 3",
+      "status": "reused",
+      "rationale": "两图只看 4B 的失败轨迹。左边的组里还有成功尝试，右边整组都失败。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "两图只看 4B 的失败轨迹。左边的组里还有成功尝试，右边整组都失败。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "Ma et al.，Figure 3",
+      "asset_paths": [
+        "/lib/papers/procredit/figure-3.webp"
+      ]
+    },
+    {
+      "id": "table-1",
+      "kind": "table",
+      "label": "Table 1",
+      "source_id": "paper",
+      "source_locator": "p. 7, Table 1",
+      "status": "reused",
+      "rationale": "AppWorld 两个测试集的完整结果。加减号后是三次训练的标准差。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "AppWorld 两个测试集的完整结果。加减号后是三次训练的标准差。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "Ma et al.，Table 1",
+      "asset_paths": [
+        "/lib/papers/procredit/table-1.webp"
+      ]
+    },
+    {
+      "id": "table-2",
+      "kind": "table",
+      "label": "Table 2",
+      "source_id": "paper",
+      "source_locator": "p. 8, Table 2",
+      "status": "reused",
+      "rationale": "ToolSandbox 的三个模型规格，保留原表的平均值与标准差。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "ToolSandbox 的三个模型规格，保留原表的平均值与标准差。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "Ma et al.，Table 2",
+      "asset_paths": [
+        "/lib/papers/procredit/table-2.webp"
+      ]
+    },
+    {
+      "id": "table-3",
+      "kind": "table",
+      "label": "Table 3",
+      "source_id": "paper",
+      "source_locator": "p. 9, Table 3",
+      "status": "reused",
+      "rationale": "上半表比较优势发给整条轨迹、状态组、token 或回合。下半表给 GiGPO 和 ProCredit (turn) 的累计回报加了折扣。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "上半表比较优势发给整条轨迹、状态组、token 或回合。下半表给 GiGPO 和 ProCredit (turn) 的累计回报加了折扣。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "Ma et al.，Table 3",
+      "asset_paths": [
+        "/lib/papers/procredit/table-3.webp"
+      ]
+    },
+    {
+      "id": "table-b1",
+      "kind": "table",
+      "label": "Table B1",
+      "source_id": "paper",
+      "source_locator": "p. 18, Table B1",
+      "status": "reused",
+      "rationale": "三次示例共 11 轮。C 的末轮即时进度奖励为零，累计回报仍含终局成功的 1 分。",
+      "placements": [
+        {
+          "artifact": "article",
+          "locator": "三次示例共 11 轮。C 的末轮即时进度奖励为零，累计回报仍含终局成功的 1 分。"
+        }
+      ],
+      "permission_status": "verified-allowed",
+      "permission_basis": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "Ma et al.，Table B1",
+      "asset_paths": [
+        "/lib/papers/procredit/table-b1.webp"
+      ]
+    },
+    {
+      "id": "figure-a1",
+      "kind": "figure",
+      "label": "Figure A1",
+      "source_id": "paper",
+      "source_locator": "p. 15, Figure A1",
+      "status": "omitted",
+      "rationale": "4B 的逐位置熵变化是行为分析，主叙述用同分数的训练消融验证归因。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "figure-a2",
+      "kind": "figure",
+      "label": "Figure A2",
+      "source_id": "paper",
+      "source_locator": "p. 16, Figure A2",
+      "status": "omitted",
+      "rationale": "9B 的工具反馈后熵曲线不参与优势计算。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "figure-a3",
+      "kind": "figure",
+      "label": "Figure A3",
+      "source_id": "paper",
+      "source_locator": "p. 17, Figure A3",
+      "status": "omitted",
+      "rationale": "35B 的熵曲线是附加分析，正文保留主表里更直接的 35B 反例。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "figure-c1",
+      "kind": "figure",
+      "label": "Figure C1",
+      "source_id": "paper",
+      "source_locator": "p. 19, Figure C1",
+      "status": "omitted",
+      "rationale": "两条说明性成功轨迹的折扣阶梯由正文中的十轮折扣计算及 Table 3 替代。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "table-c1",
+      "kind": "table",
+      "label": "Table C1",
+      "source_id": "paper",
+      "source_locator": "p. 20, Table C1",
+      "status": "omitted",
+      "rationale": "正文保留难度分组的结论，分档轮数和成功率见原表。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "table-d1",
+      "kind": "table",
+      "label": "Table D1",
+      "source_id": "paper",
+      "source_locator": "p. 20, Table D1",
+      "status": "omitted",
+      "rationale": "只改变某类组的折扣或回合项，是对主文全组统一折扣对照的补充。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "figure-e1",
+      "kind": "figure",
+      "label": "Figure E1",
+      "source_id": "paper",
+      "source_locator": "p. 21, Figure E1",
+      "status": "omitted",
+      "rationale": "同训练步的多规模曲线留在附录，正文用六小时预算补充主结果。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "figure-e2",
+      "kind": "figure",
+      "label": "Figure E2",
+      "source_id": "paper",
+      "source_locator": "p. 22, Figure E2",
+      "status": "omitted",
+      "rationale": "六小时的三种方法分数和预算口径已逐项列在正文。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "table-f1",
+      "kind": "table",
+      "label": "Table F1",
+      "source_id": "paper",
+      "source_locator": "p. 22, Table F1",
+      "status": "omitted",
+      "rationale": "BFCL 的两类函数调用回归与本篇重点的逐轮优势对比关系较远。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    },
+    {
+      "id": "table-i1",
+      "kind": "table",
+      "label": "Table I1",
+      "source_id": "paper",
+      "source_locator": "p. 24, Table I1",
+      "status": "omitted",
+      "rationale": "正文列出模型、步数、批量、每轮及每轨上限、卡数和损失，原表保留其余配置。",
+      "placements": [],
+      "asset_paths": [],
+      "permission_status": "not-applicable",
+      "permission_basis": "",
+      "credit": ""
+    }
+  ],
+  "figures": [
+    {
+      "path": "/lib/papers/procredit/figure-1.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 2, Figure 1",
+      "source_visual_id": "figure-1",
+      "credit": "Ma et al.，Figure 1",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2609.27532 v4, CC BY 4.0 linked in the arXiv version record",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "864446c30d6ecf5b035e9785590ff211e3962c6ccb0fb98b1e2237148fe7a58f"
+    },
+    {
+      "path": "/lib/papers/procredit/figure-2.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 4, Figure 2",
+      "source_visual_id": "figure-2",
+      "credit": "Ma et al.，Figure 2",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2609.27532 v4, CC BY 4.0 linked in the arXiv version record",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "5008a56a21f2b778ac9599774fdc543ce53f84c10eb8bcfd26e36609d6cac98f"
+    },
+    {
+      "path": "/lib/papers/procredit/figure-3.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 10, Figure 3",
+      "source_visual_id": "figure-3",
+      "credit": "Ma et al.，Figure 3",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2609.27532 v4, CC BY 4.0 linked in the arXiv version record",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "f0a7b7a9666451da16872d161db9e700058b15bd5cb06e8e6efb406a1b7082d6"
+    },
+    {
+      "path": "/lib/papers/procredit/table-1.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 7, Table 1",
+      "source_visual_id": "table-1",
+      "credit": "Ma et al.，Table 1",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2609.27532 v4, CC BY 4.0 linked in the arXiv version record",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "d8da3655e414c501eafb0848a9391bac13fcdcf10ae24321f691df0f634cd6b2"
+    },
+    {
+      "path": "/lib/papers/procredit/table-2.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 8, Table 2",
+      "source_visual_id": "table-2",
+      "credit": "Ma et al.，Table 2",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2609.27532 v4, CC BY 4.0 linked in the arXiv version record",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "ab52f66c0dade5a35fefcae4186931c4764fa7b5e16c031f1db6540991ba5d46"
+    },
+    {
+      "path": "/lib/papers/procredit/table-3.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 9, Table 3",
+      "source_visual_id": "table-3",
+      "credit": "Ma et al.，Table 3",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2609.27532 v4, CC BY 4.0 linked in the arXiv version record",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "eaabc74a17621f780d0e5f064b5e4d2e7e1961d67f23309891e1452fe9cc0fcc"
+    },
+    {
+      "path": "/lib/papers/procredit/table-b1.webp",
+      "origin": "paper-original",
+      "source_id": "paper",
+      "source_locator": "p. 18, Table B1",
+      "source_visual_id": "table-b1",
+      "credit": "Ma et al.，Table B1",
+      "license_status": "verified-allowed",
+      "license_basis": "arXiv 2609.27532 v4, CC BY 4.0 linked in the arXiv version record",
+      "used_in": [
+        "article"
+      ],
+      "sha256": "44a361fa1932451c1fc29140ad4cf8924dac2568e3f523e8635198dda9ded1e6"
+    }
+  ],
+  "qa": {
+    "reading_layout": {
+      "toc_h2_only": true,
+      "surface": "neutral-light",
+      "body_font": "serif",
+      "body_font_px": 16,
+      "line_height": 1.85,
+      "figures_centered": true,
+      "article_visuals_interleaved": true,
+      "internal_scroll_for_tables_and_code": true,
+      "page_horizontal_overflow": false
+    },
+    "viewports": [
+      {
+        "width": 1600,
+        "height": 1000,
+        "passed": true
+      },
+      {
+        "width": 1512,
+        "height": 982,
+        "passed": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "passed": true
+      }
+    ],
+    "tested_surfaces": {
+      "article_body": true
+    },
+    "language_review": {
+      "technical_terms_contextualized": true,
+      "actors_disambiguated": true,
+      "read_aloud_complete": true,
+      "facts_rechecked_after_rewrite": true
+    }
+  }
+}
